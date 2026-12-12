@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Yebe Révision</title>
+<meta name="claude:search" content="Application de révision pour le BEPC, le BAC et les concours en Côte d’Ivoire : quiz, fiches et annales. Accès gratuit limité, accès premium à 1 000 FCFA par mois payé par Wave. Espace administrateur pour valider les paiements.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--tx:#1b2a22;--mu:#5d6b63;--ac:#0b7a4b;--ac2:#e8f4ee;--bd:#dfe4de;--wv:#1dc8ff;--er:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121a16;--card:#1b2620;--tx:#e8efea;--mu:#9fb0a6;--ac:#3ecf8e;--ac2:#1f3a2c;--bd:#2b3a32;--er:#ff8a80}}
+:root[data-theme=dark]{--bg:#121a16;--card:#1b2620;--tx:#e8efea;--mu:#9fb0a6;--ac:#3ecf8e;--ac2:#1f3a2c;--bd:#2b3a32;--er:#ff8a80}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:1.3rem;margin:0}h2{font-size:1.1rem;margin:18px 0 8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.badge{font-size:.75rem;padding:3px 10px;border-radius:99px;background:var(--ac2);color:var(--ac);font-weight:600}
+.badge.free{background:var(--bd);color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:12px 4px;font-size:.8rem;cursor:pointer}
+nav button.on{color:var(--ac);font-weight:700}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:1rem;font-weight:600;background:var(--ac);color:#fff;cursor:pointer;text-align:center;text-decoration:none;margin-top:8px}
+.btn.wv{background:var(--wv);color:#00323f}.btn.alt{background:var(--ac2);color:var(--ac)}.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:.85rem}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:11px;margin:6px 0;font-size:.95rem;cursor:pointer}
+.opt.ok{border-color:var(--ac);background:var(--ac2)}.opt.ko{border-color:var(--er)}
+input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:1rem;margin:5px 0}
+.mu{color:var(--mu);font-size:.88rem}.lock{opacity:.6}.er{color:var(--er)}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+var WAVE_LINK="https://pay.wave.com/m/M_ci_lad_QzZWBSRt/c/ci/",PRIX=1000,JOURS=30;
+// Contenu d’exemple : free:true = accessible gratuitement
+var QUIZ=[
+{m:"Mathématiques",free:1,q:"Quelle est la solution de 2x + 6 = 14 ?",o:["x = 3","x = 4","x = 10","x = 5"],a:1,w:"2x = 14 − 6 = 8, donc x = 4."},
+{m:"Mathématiques",free:1,q:"Dans un triangle rectangle, le carré de l’hypoténuse est égal à…",o:["la somme des côtés","la somme des carrés des deux autres côtés","le produit des côtés","la différence des carrés"],a:1,w:"C’est le théorème de Pythagore : a² + b² = c²."},
+{m:"Mathématiques",q:"Combien vaut 15 % de 80 ?",o:["10","12","15","8"],a:1,w:"80 × 15 / 100 = 12."},
+{m:"Mathématiques",q:"Le périmètre d’un cercle de rayon r est…",o:["πr²","2πr","πr","4πr"],a:1,w:"P = 2πr, tandis que l’aire vaut πr²."},
+{m:"Français",free:1,q:"Quel est le participe passé du verbe « prendre » ?",o:["prendu","pris","prit","prenu"],a:1,w:"Prendre → j’ai pris."},
+{m:"Français",free:1,q:"Dans « Il pleut », le verbe est…",o:["pronominal","impersonnel","transitif","défectif"],a:1,w:"Le sujet « il » est neutre : verbe impersonnel."},
+{m:"Français",q:"Quel mot est un antonyme de « généreux » ?",o:["prodigue","avare","aimable","riche"],a:1,w:"Avare est le contraire de généreux."},
+{m:"Histoire-Géo",free:1,q:"En quelle année la Côte d’Ivoire est-elle devenue indépendante ?",o:["1958","1960","1963","1970"],a:1,w:"L’indépendance a été proclamée le 7 août 1960."},
+{m:"Histoire-Géo",free:1,q:"Quelle est la capitale politique de la Côte d’Ivoire ?",o:["Abidjan","Bouaké","Yamoussoukro","San-Pédro"],a:2,w:"Yamoussoukro est la capitale politique ; Abidjan est la capitale économique."},
+{m:"Histoire-Géo",q:"Quel fleuve traverse l’ouest et le centre de la Côte d’Ivoire jusqu’à la mer ?",o:["Le Bandama","Le Niger","Le Nil","Le Congo"],a:0,w:"Le Bandama est le plus long fleuve du pays."}
+];
+var FICHES=[
+{t:"Théorème de Pythagore",m:"Mathématiques",free:1,c:"Dans un triangle rectangle, BC² = AB² + AC², BC étant l’hypoténuse. Sa réciproque permet de prouver qu’un triangle est rectangle. Astuce : repérez d’abord le plus grand côté."},
+{t:"Les temps de l’indicatif",m:"Français",free:1,c:"Présent : action en cours. Imparfait : description ou habitude passée. Passé simple : action brève du récit. Passé composé : action passée liée au présent."},
+{t:"Équations du second degré",m:"Mathématiques",c:"ax² + bx + c = 0. Discriminant Δ = b² − 4ac. Si Δ > 0 : deux solutions (−b ± √Δ) / 2a. Si Δ = 0 : une solution −b / 2a. Si Δ < 0 : aucune solution réelle."}
+];
+var ANNALES=[{t:"BEPC – Mathématiques (exemple)",c:"Exercice 1 : Résoudre 3x − 5 = 16. Correction : 3x = 21, donc x = 7. Exercice 2 : Calculer l’aire d’un cercle de rayon 5 cm. Correction : π × 25 ≈ 78,5 cm²."}];
+
+var LV=[["6e","6e · Maths, Français, Histoire-Géo"],["5e","5e · Maths, Français, Histoire-Géo"],["4e","4e · Maths, Français, Physique-Chimie, Histoire-Géo"],["BEPC","3e · Maths, Français, Histoire-Géo, Anglais, Physique-Chimie, SVT"],["2nde","Seconde · Maths, Français, Physique-Chimie, SVT, Histoire-Géo"],["BAC A","Tle A · Philosophie, Lettres, Histoire-Géo"],["BAC B","Tle B · SES, Mathématiques, Histoire-Géo"],["BAC C","Tle C · Mathématiques, Physique-Chimie"],["BAC D","Tle D · SVT, Mathématiques, Physique-Chimie"],["BAC G","Tle G · Comptabilité, Économie, Mathématiques"]];
+QUIZ.forEach(function(x){x.l="BEPC"});FICHES.forEach(function(x){x.l="BEPC"});ANNALES.forEach(function(x){x.l="BEPC"});
+function Q(l,m,f,q,o,a,w){QUIZ.push({l:l,m:m,free:f,q:q,o:o,a:a,w:w})}
+function F(l,m,f,t,c){FICHES.push({l:l,m:m,free:f,t:t,c:c})}
+function QL(){return QUIZ.filter(function(x){return x.l==S.lvl})}
+Q("BEPC","Anglais",1,"Choose the correct form: She ___ to school every day.",["go","goes","going","gone"],1,"Third person singular, present simple : she goes.");
+Q("BEPC","Anglais",0,"What is the past tense of « buy » ?",["buyed","bought","boughten","buys"],1,"Buy → bought → bought.");
+Q("BAC A","Philosophie",1,"Qui a écrit « Je pense, donc je suis » ?",["Platon","Descartes","Kant","Sartre"],1,"C’est le cogito, dans le Discours de la méthode (Descartes).");
+Q("BAC A","Philosophie",1,"Selon Kant, les Lumières sont la sortie de l’homme de sa…",["minorité","richesse","religion","colonie"],0,"« Sapere aude » : avoir le courage de se servir de son propre entendement.");
+Q("BAC A","Philosophie",0,"Pour Sartre, l’existence précède…",["la liberté","l’essence","la morale","la raison"],1,"L’homme n’a pas de nature définie d’avance : il se construit par ses choix.");
+Q("BAC A","Philosophie",0,"Qui est l’auteur du Contrat social ?",["Montesquieu","Voltaire","Rousseau","Locke"],2,"Rousseau, 1762.");
+Q("BAC A","Lettres",1,"Qui a écrit « Les Soleils des indépendances » ?",["Ahmadou Kourouma","Bernard Dadié","Camara Laye","Ousmane Sembène"],0,"Ahmadou Kourouma, écrivain ivoirien, 1968.");
+Q("BAC A","Lettres",0,"Quel mouvement Aimé Césaire a-t-il cofondé avec Senghor et Damas ?",["Le Surréalisme","La Négritude","Le Romantisme","Le Naturalisme"],1,"La Négritude valorise l’identité et la culture noires.");
+Q("BAC A","Histoire-Géo",0,"La conférence de Berlin (1884-1885) a organisé…",["l’abolition de l’esclavage","le partage de l’Afrique","l’indépendance du Ghana","la fin de la guerre froide"],1,"Les puissances européennes y ont fixé les règles du partage colonial.");
+Q("BAC C","Mathématiques",1,"Quelle est la dérivée de f(x) = x² + 3x ?",["2x","2x + 3","x + 3","x² + 3"],1,"(x²)’ = 2x et (3x)’ = 3.");
+Q("BAC C","Mathématiques",1,"Quelle est la limite de 1/x quand x tend vers +∞ ?",["+∞","1","0","−∞"],2,"Plus x grandit, plus 1/x se rapproche de 0.");
+Q("BAC C","Mathématiques",0,"Calculer l’intégrale de 0 à 1 de 2x dx.",["0","1","2","1/2"],1,"Une primitive est x² : 1² − 0² = 1.");
+Q("BAC C","Mathématiques",0,"Quel est le module de 3 + 4i ?",["7","5","√7","25"],1,"√(3² + 4²) = √25 = 5.");
+Q("BAC C","Physique-Chimie",1,"Quelle est l’unité de la force dans le Système international ?",["Joule","Watt","Newton","Pascal"],2,"Le newton (N) : 1 N = 1 kg·m/s².");
+Q("BAC C","Physique-Chimie",0,"Quelle est la loi d’Ohm ?",["U = R × I","P = U / I","I = R × U","R = U × I"],0,"La tension est égale à la résistance multipliée par l’intensité.");
+Q("BAC C","Physique-Chimie",0,"Quelle est l’expression de l’énergie cinétique ?",["mgh","½ m v²","m v","½ k x²"],1,"Ec = ½ m v².");
+Q("BAC D","SVT",1,"Où se déroule la photosynthèse dans la cellule végétale ?",["Noyau","Mitochondrie","Chloroplaste","Vacuole"],2,"Les chloroplastes contiennent la chlorophylle.");
+Q("BAC D","SVT",1,"Combien de chromosomes compte une cellule humaine normale ?",["23","44","46","48"],2,"46 chromosomes, soit 23 paires.");
+Q("BAC D","SVT",0,"Quel organite produit l’ATP lors de la respiration cellulaire ?",["Ribosome","Mitochondrie","Lysosome","Chloroplaste"],1,"La mitochondrie est la centrale énergétique de la cellule.");
+Q("BAC D","SVT",0,"Quelle molécule porte l’information génétique ?",["ARN seul","ADN","Protéine","Glucose"],1,"L’ADN, organisé en gènes sur les chromosomes.");
+Q("BAC D","Mathématiques",1,"Quelle est la probabilité d’obtenir pile avec une pièce équilibrée ?",["1/4","1/3","1/2","1"],2,"Deux issues équiprobables : 1/2.");
+Q("BAC D","Mathématiques",0,"Combien vaut ln(e²) ?",["e","2","1","2e"],1,"ln et exp sont réciproques : ln(e²) = 2.");
+Q("BAC D","Physique-Chimie",0,"Quel est le pH d’une solution neutre à 25 °C ?",["0","7","10","14"],1,"pH < 7 : acide ; pH > 7 : basique.");
+F("BAC A","Philosophie",1,"Le cogito de Descartes","Doute méthodique : on rejette tout ce qui peut être mis en doute. Une certitude résiste : même si je doute, je pense, donc j’existe. Le cogito est le premier principe de la philosophie cartésienne.");
+F("BAC A","Lettres",0,"La Négritude","Mouvement littéraire et politique lancé dans les années 1930 par Césaire, Senghor et Damas. Il affirme la valeur des cultures noires face à la domination coloniale. Œuvre clé : Cahier d’un retour au pays natal.");
+F("BAC C","Mathématiques",1,"Dérivées usuelles","(xⁿ)’ = n·xⁿ⁻¹ ; (eˣ)’ = eˣ ; (ln x)’ = 1/x ; (sin x)’ = cos x ; (cos x)’ = −sin x. Produit : (uv)’ = u’v + uv’. Quotient : (u/v)’ = (u’v − uv’) / v².");
+F("BAC C","Mathématiques",0,"Nombres complexes","z = a + ib. Module |z| = √(a² + b²). Conjugué : a − ib. Forme trigonométrique : z = r(cos θ + i sin θ). Formule de Moivre : zⁿ = rⁿ(cos nθ + i sin nθ).");
+F("BAC D","SVT",1,"La photosynthèse","6 CO₂ + 6 H₂O + lumière → C₆H₁₂O₆ + 6 O₂. Elle a lieu dans les chloroplastes. Phase claire : capture de la lumière et production d’ATP. Phase sombre : fabrication des glucides.");
+F("BAC D","SVT",0,"La mitose","Division cellulaire qui produit deux cellules filles identiques. Phases : prophase, métaphase, anaphase, télophase. Elle précède par la réplication de l’ADN en interphase.");
+ANNALES.push({l:"BAC A",t:"BAC A – Philosophie (exemple)",c:"Sujet : La liberté est-elle une illusion ? Plan conseillé : 1) La liberté semble réelle (choix, volonté). 2) Mais déterminismes sociaux et psychologiques la limitent. 3) La liberté est une conquête : l’homme se libère par la raison et l’action."});
+ANNALES.push({l:"BAC C",t:"BAC C – Mathématiques (exemple)",c:"Exercice : f(x) = x³ − 3x. Calculer f’(x) et étudier les variations. Correction : f’(x) = 3x² − 3 = 3(x − 1)(x + 1). f croît sur ]−∞ ; −1], décroît sur [−1 ; 1], croît sur [1 ; +∞[. Maximum local f(−1) = 2, minimum local f(1) = −2."});
+ANNALES.push({l:"BAC D",t:"BAC D – SVT (exemple)",c:"Sujet : Expliquer comment une cellule végétale produit sa matière organique. Correction : la photosynthèse dans les chloroplastes transforme CO₂ et eau en glucose grâce à l’énergie lumineuse, avec libération d’O₂."});
+Q("6e","Mathématiques",1,"Combien vaut 12 × 8 ?",["86","96","108","98"],1,"12 × 8 = 96.");
+Q("6e","Mathématiques",1,"Quel est le périmètre d’un carré de côté 5 cm ?",["10 cm","20 cm","25 cm","15 cm"],1,"4 × 5 = 20 cm.");
+Q("6e","Français",1,"Quelle est la nature du mot « rapidement » ?",["adjectif","verbe","adverbe","nom"],2,"Il se termine en -ment et modifie un verbe : c’est un adverbe.");
+Q("6e","Français",0,"Quel est le pluriel de « cheval » ?",["chevals","chevaux","chevales","cheval"],1,"Les noms en -al font souvent leur pluriel en -aux.");
+Q("6e","Histoire-Géo",0,"Quel est le plus grand continent du monde ?",["Afrique","Europe","Asie","Amérique"],2,"L’Asie est le plus vaste et le plus peuplé.");
+Q("5e","Mathématiques",1,"Combien vaut −3 + 8 ?",["−11","5","−5","11"],1,"8 − 3 = 5.");
+Q("5e","Mathématiques",0,"Un triangle isocèle possède…",["trois côtés égaux","deux côtés égaux","un angle droit","aucun côté égal"],1,"Isocèle : deux côtés de même longueur.");
+Q("5e","Français",1,"À quel temps est « nous avons mangé » ?",["imparfait","futur","passé composé","plus-que-parfait"],2,"Auxiliaire avoir au présent + participe passé.");
+Q("5e","Français",0,"Quel est le féminin de « acteur » ?",["acteuse","actrice","acteure","actrise"],1,"Acteur → actrice.");
+Q("5e","Histoire-Géo",0,"Quelle civilisation a construit les pyramides de Gizeh ?",["romaine","grecque","égyptienne","mésopotamienne"],2,"L’Égypte antique, vers 2500 av. J.-C.");
+Q("4e","Mathématiques",1,"Développer (x + 2)².",["x² + 4","x² + 4x + 4","x² + 2x + 4","2x + 4"],1,"(a + b)² = a² + 2ab + b² avec a = x, b = 2.");
+Q("4e","Mathématiques",0,"Un triangle de côtés 3, 4 et 5 est…",["équilatéral","rectangle","isocèle","aplati"],1,"3² + 4² = 25 = 5² : Pythagore.");
+Q("4e","Français",1,"Dans « Il faut que tu viennes », quel est le mode de « viennes » ?",["indicatif","subjonctif","impératif","conditionnel"],1,"« Il faut que » est suivi du subjonctif.");
+Q("4e","Physique-Chimie",0,"Quelle est la formule chimique de l’eau ?",["CO₂","H₂O","O₂","NaCl"],1,"Deux atomes d’hydrogène et un d’oxygène.");
+Q("4e","Histoire-Géo",0,"En quelle année débute la Révolution française ?",["1789","1815","1848","1914"],0,"1789 : prise de la Bastille.");
+Q("2nde","Mathématiques",1,"Résoudre x² = 9.",["x = 3","x = 9","x = 3 ou x = −3","x = 81"],2,"x = √9 ou x = −√9.");
+Q("2nde","Mathématiques",0,"Quel est le coefficient directeur de y = 2x + 1 ?",["1","2","3","−2"],1,"Dans y = ax + b, a est le coefficient directeur.");
+Q("2nde","Français",1,"Quelle figure de style est « cette obscure clarté » ?",["métaphore","oxymore","comparaison","hyperbole"],1,"Deux termes contraires associés : un oxymore.");
+Q("2nde","Physique-Chimie",1,"Quel est le symbole chimique du sodium ?",["So","Na","S","Sn"],1,"Na vient du latin natrium.");
+Q("2nde","Physique-Chimie",0,"Quelle est la vitesse de la lumière dans le vide ?",["3 × 10⁸ m/s","3 × 10⁶ m/s","340 m/s","3 × 10⁵ m/s"],0,"Environ 300 000 km/s.");
+Q("BAC B","SES",1,"Que mesure le PIB d’un pays ?",["sa population","la richesse produite en un an","sa dette","le nombre d’entreprises"],1,"Le produit intérieur brut mesure la valeur des biens et services produits.");
+Q("BAC B","SES",1,"Une hausse durable et générale des prix s’appelle…",["la déflation","la croissance","l’inflation","le chômage"],2,"L’inflation réduit le pouvoir d’achat.");
+Q("BAC B","SES",0,"Quel agent économique produit des biens et services marchands ?",["les ménages","les entreprises","l’État","les banques centrales"],1,"Ce sont les entreprises.");
+Q("BAC B","Mathématiques",0,"De 50 à 60, quel est le taux d’évolution ?",["10 %","20 %","16,7 %","60 %"],1,"(60 − 50) / 50 = 0,2 = 20 %.");
+Q("BAC B","Histoire-Géo",0,"Quel conflit a opposé les blocs Est et Ouest sans affrontement direct ?",["la guerre froide","la guerre de Cent Ans","la Première Guerre mondiale","la guerre d’Algérie"],0,"La guerre froide, de 1947 à 1991.");
+Q("BAC G","Comptabilité",1,"Résultat de l’exercice = ?",["Charges − Produits","Produits − Charges","Actif − Passif","Ventes + Achats"],1,"Un résultat positif est un bénéfice.");
+Q("BAC G","Comptabilité",1,"Dans un bilan, l’actif représente…",["ce que l’entreprise possède","ce qu’elle doit uniquement","ses charges","ses impôts"],0,"L’actif regroupe les biens et créances de l’entreprise.");
+Q("BAC G","Comptabilité",0,"Passif = ?",["Capitaux propres + Dettes","Actif + Dettes","Produits − Charges","Stocks + Caisse"],0,"Actif = Passif : le bilan est équilibré.");
+Q("BAC G","Économie",0,"Si la demande augmente et l’offre reste stable, le prix tend à…",["baisser","augmenter","rester nul","disparaître"],1,"Plus de demande face à la même offre fait monter les prix.");
+Q("BAC G","Mathématiques",0,"Quel est le prix TTC d’un article à 10 000 F HT avec une TVA de 18 % ?",["10 180 F","11 800 F","11 000 F","12 800 F"],1,"10 000 × 1,18 = 11 800 F.");
+F("6e","Mathématiques",1,"Les quatre opérations","Addition, soustraction, multiplication, division. Priorité : parenthèses, puis multiplications et divisions, puis additions et soustractions.");
+F("5e","Mathématiques",1,"Les nombres relatifs","Deux signes différents : on soustrait et on garde le signe du plus grand. Même signe : on additionne et on garde le signe. Soustraire, c’est ajouter l’opposé.");
+F("4e","Mathématiques",1,"Identités remarquables","(a + b)² = a² + 2ab + b² ; (a − b)² = a² − 2ab + b² ; (a + b)(a − b) = a² − b².");
+F("2nde","Mathématiques",1,"Fonctions affines","f(x) = ax + b. a = coefficient directeur (pente), b = ordonnée à l’origine. Si a > 0 la fonction croît, si a < 0 elle décroît.");
+F("BAC B","SES",1,"Le circuit économique","Ménages, entreprises, État et banques échangent des flux réels (biens, travail) et des flux monétaires (salaires, dépenses, impôts, crédits).");
+F("BAC G","Comptabilité",1,"Le bilan","Photographie du patrimoine. Actif : immobilisations, stocks, créances, trésorerie. Passif : capitaux propres et dettes. Toujours : Actif = Passif.");
+[].forEach(function(l){ANNALES.push({l:l,t:l+" · Annales",c:"Les annales corrigées de ce niveau arrivent bientôt."})});
+Q("6e","Mathématiques",0,"Combien vaut 45 ÷ 5 ?",["8","9","10","7"],1,"5 × 9 = 45.");
+Q("6e","Français",0,"Quel est le contraire de « grand » ?",["gros","petit","large","haut"],1,"Petit est l’antonyme de grand.");
+Q("6e","Histoire-Géo",0,"Quel océan borde la Côte d’Ivoire ?",["Indien","Pacifique","Atlantique","Arctique"],2,"Le golfe de Guinée fait partie de l’océan Atlantique.");
+Q("5e","Mathématiques",0,"Combien vaut 3 × (−4) ?",["12","−12","7","−1"],1,"Signes différents : le produit est négatif.");
+Q("5e","Français",0,"Quel est le sujet dans « Les enfants jouent » ?",["jouent","Les enfants","enfants jouent","il n’y en a pas"],1,"On demande : qui est-ce qui joue ? Les enfants.");
+Q("5e","Histoire-Géo",0,"Quelle était la capitale de l’Empire romain ?",["Athènes","Rome","Carthage","Alexandrie"],1,"Rome.");
+Q("4e","Mathématiques",0,"Quelle est la solution de 3x − 6 = 0 ?",["x = 2","x = 3","x = −2","x = 6"],0,"3x = 6, donc x = 2.");
+Q("4e","Physique-Chimie",0,"Quel état de la matière a un volume propre mais pas de forme propre ?",["solide","liquide","gaz","plasma"],1,"Un liquide prend la forme de son récipient.");
+Q("4e","Français",0,"Quelle est la fonction de « rouge » dans « une voiture rouge » ?",["sujet","épithète","COD","attribut"],1,"L’adjectif est directement joint au nom : épithète.");
+Q("BEPC","Mathématiques",0,"Quel est le volume d’un cube d’arête 3 cm ?",["9 cm³","18 cm³","27 cm³","81 cm³"],2,"3 × 3 × 3 = 27.");
+Q("BEPC","Français",0,"Que marque le préfixe « in- » dans « inutile » ?",["la répétition","le contraire","le lieu","le temps"],1,"in- exprime la négation : inutile = qui n’est pas utile.");
+Q("BEPC","Histoire-Géo",0,"Quelle organisation a remplacé l’OUA en 2002 ?",["la CEDEAO","l’Union africaine","l’ONU","la BAD"],1,"L’Union africaine (UA).");
+Q("2nde","Mathématiques",0,"Combien vaut √16 ?",["2","4","8","16"],1,"4 × 4 = 16.");
+Q("2nde","Physique-Chimie",0,"Quelle est l’unité de masse du Système international ?",["gramme","tonne","kilogramme","newton"],2,"Le kilogramme (kg).");
+Q("2nde","Français",0,"Qui a écrit « Les Misérables » ?",["Zola","Victor Hugo","Balzac","Molière"],1,"Victor Hugo, 1862.");
+Q("BAC A","Philosophie",0,"Qui est l’auteur de La République, sur la justice et la cité ?",["Platon","Aristote","Hobbes","Nietzsche"],0,"Platon, dialogue de référence de la philosophie politique.");
+Q("BAC A","Lettres",0,"Qui a écrit « Climbié » ?",["Bernard Dadié","Ahmadou Kourouma","Tierno Monenembo","Camara Laye"],0,"Bernard Dadié, écrivain ivoirien.");
+Q("BAC A","Histoire-Géo",0,"Quel événement déclenche la Première Guerre mondiale en 1914 ?",["le krach de 1929","l’assassinat de l’archiduc François-Ferdinand","la Révolution russe","le traité de Versailles"],1,"L’attentat de Sarajevo, le 28 juin 1914.");
+Q("BAC B","SES",0,"Le taux de chômage rapporte les chômeurs à…",["la population totale","la population active","les retraités","les élèves"],1,"Chômeurs / population active.");
+Q("BAC B","SES",0,"Le taux d’intérêt est le prix…",["des marchandises","du travail","de l’argent emprunté","de l’énergie"],2,"C’est le coût du crédit.");
+Q("BAC B","Mathématiques",0,"Un prix passe de 200 F à 250 F. Quel est le taux d’augmentation ?",["20 %","25 %","50 %","10 %"],1,"50 / 200 = 0,25.");
+Q("BAC C","Mathématiques",0,"Quelle est la dérivée de ln x ?",["x","1/x","eˣ","ln x / x"],1,"(ln x)’ = 1/x pour x > 0.");
+Q("BAC C","Mathématiques",0,"Quelles sont les solutions de z² + 1 = 0 ?",["1 et −1","i et −i","0","aucune"],1,"i² = −1.");
+Q("BAC C","Physique-Chimie",0,"En chute libre sans frottement, l’accélération vaut environ…",["1 m/s²","9,8 m/s²","98 m/s²","0 m/s²"],1,"C’est l’accélération de la pesanteur g.");
+Q("BAC D","SVT",0,"Quelle division cellulaire produit les gamètes ?",["mitose","méiose","bipartition","différenciation"],1,"La méiose divise par deux le nombre de chromosomes.");
+Q("BAC D","SVT",0,"Quel est le rôle des globules blancs ?",["transporter l’oxygène","défendre l’organisme","coaguler le sang","digérer les aliments"],1,"Ce sont les cellules de l’immunité.");
+Q("BAC D","Physique-Chimie",0,"Quelle est la formule de l’acide chlorhydrique ?",["HCl","NaOH","H₂SO₄","NH₃"],0,"HCl, acide fort.");
+Q("BAC G","Comptabilité",0,"Un achat de marchandises est enregistré comme…",["un produit","une charge","un capital","une dette seulement"],1,"Compte de classe 6 : charges.");
+Q("BAC G","Économie",0,"Le chiffre d’affaires correspond…",["aux bénéfices","aux ventes de la période","aux dettes","aux salaires"],1,"Total des ventes de biens et services.");
+Q("BAC G","Mathématiques",0,"Intérêt simple de 100 000 F à 10 % pendant 1 an ?",["1 000 F","10 000 F","100 000 F","110 000 F"],1,"100 000 × 0,10 = 10 000.");
+Q("6e","Mathématiques",0,"Combien vaut 7 × 9 ?",["56","63","72","54"],1,"7 × 9 = 63.");
+Q("6e","Mathématiques",0,"Quelle est l’aire d’un rectangle de 8 cm sur 3 cm ?",["11 cm²","22 cm²","24 cm²","32 cm²"],2,"Aire = longueur × largeur = 24 cm².");
+Q("6e","Mathématiques",0,"Combien y a-t-il de minutes dans 2 heures ?",["60","100","120","200"],2,"2 × 60 = 120.");
+Q("6e","Mathématiques",0,"Lequel de ces nombres est divisible par 5 ?",["132","134","135","138"],2,"Un nombre divisible par 5 finit par 0 ou 5.");
+Q("6e","Mathématiques",0,"Quelle fraction est égale à 1/2 ?",["3/5","2/5","3/6","1/3"],2,"3/6 = 1/2 en divisant par 3.");
+Q("6e","Mathématiques",0,"Combien de côtés possède un hexagone ?",["5","6","7","8"],1,"Hexa = six.");
+Q("6e","Mathématiques",0,"Quel est l’arrondi de 4,67 à l’unité ?",["4","5","4,7","5,7"],1,"0,67 est supérieur à 0,5 : on arrondit à 5.");
+Q("6e","Français",0,"Quel est le féminin de « lion » ?",["lionne","lionette","lionesse","liona"],0,"Lion → lionne.");
+Q("6e","Français",0,"Dans « Le chat dort », quel est le verbe ?",["Le","chat","dort","Le chat"],2,"Le verbe exprime l’action : dort.");
+Q("6e","Français",0,"Lequel de ces mots est un nom propre ?",["ville","Abidjan","fleuve","école"],1,"Un nom propre désigne un lieu ou une personne précis et prend une majuscule.");
+Q("6e","Français",0,"Quel est un synonyme de « joyeux » ?",["triste","content","fâché","fatigué"],1,"Joyeux et content ont un sens proche.");
+Q("6e","Français",0,"Quelle phrase est correctement écrite ?",["Ils on mangé","Ils ont mangé","Ils ont manger","Ils on manger"],1,"« ont » est le verbe avoir ; le participe passé est « mangé ».");
+Q("6e","Français",0,"Quel est le pluriel de « bijou » ?",["bijous","bijoux","bijoues","bijou"],1,"Bijou, chou, genou, caillou, hibou, joujou, pou prennent un x.");
+Q("6e","Français",0,"Quel est l’infinitif de « nous finissons » ?",["finisser","finer","finir","fini"],2,"Finir, verbe du 2e groupe.");
+Q("6e","Histoire-Géo",0,"Quel est le plus long fleuve d’Afrique ?",["le Congo","le Nil","le Niger","le Zambeze"],1,"Le Nil, environ 6 650 km.");
+Q("6e","Histoire-Géo",0,"Quelle est la capitale économique de la Côte d’Ivoire ?",["Abidjan","Yamoussoukro","Bouaké","Korhogo"],0,"Abidjan, tandis que Yamoussoukro est la capitale politique.");
+Q("6e","Histoire-Géo",0,"Quel point cardinal est opposé au nord ?",["l’est","l’ouest","le sud","le nord-est"],2,"Nord et sud sont opposés.");
+Q("6e","Histoire-Géo",0,"Quel instrument permet de trouver le nord ?",["la montre","la boussole","le thermomètre","la règle"],1,"L’aiguille aimantée de la boussole indique le nord magnétique.");
+Q("6e","Histoire-Géo",0,"Qu’est-ce que la Préhistoire ?",["la période avant l’invention de l’écriture","la période des rois","l’ère moderne","la période coloniale"],0,"La Préhistoire s’arrête avec l’apparition de l’écriture, vers 3 300 av. J.-C.");
+Q("6e","Histoire-Géo",0,"Quel peuple a utilisé l’écriture hiéroglyphique ?",["les Romains","les Égyptiens","les Gaulois","les Vikings"],1,"Les Égyptiens de l’Antiquité.");
+Q("6e","Histoire-Géo",0,"Qui fut le premier président de la Côte d’Ivoire ?",["Henri Konan Bédié","Félix Houphouët-Boigny","Laurent Gbagbo","Robert Guéi"],1,"Félix Houphouët-Boigny, de 1960 à 1993.");
+F("6e","Mathématiques",1,"Les fractions","Une fraction a/b indique a parts sur b parts égales. Deux fractions sont égales si on multiplie ou divise le haut et le bas par le même nombre : 1/2 = 2/4 = 3/6.");
+F("6e","Français",1,"La phrase simple","Une phrase commence par une majuscule et finit par un point (. ? !). Elle contient un sujet (qui fait l’action) et un verbe conjugué. Exemple : Le chat (sujet) dort (verbe).");
+F("6e","Histoire-Géo",0,"La Préhistoire","Paléolithique : chasse et cueillette, outils en pierre taillée, maîtrise du feu. Néolithique : agriculture, élevage, villages et poterie. L’écriture marque le début de l’Histoire.");
+ANNALES.push({l:"6e",t:"6e – Mathématiques (exemple)",c:"Exercice 1 : Calculer 25 × 4 + 18. Correction : 100 + 18 = 118. Exercice 2 : Un rectangle mesure 9 cm de long et 4 cm de large. Calculer son périmètre. Correction : 2 × (9 + 4) = 26 cm."});
+Q("5e","Mathématiques",0,"Combien vaut −7 − 5 ?",["−2","2","−12","12"],2,"Soustraire 5, c’est ajouter −5 : −7 + (−5) = −12.");
+Q("5e","Mathématiques",0,"Quelle est la somme des angles d’un triangle ?",["90°","180°","270°","360°"],1,"Dans tout triangle, la somme des angles vaut 180°.");
+Q("5e","Mathématiques",0,"Combien vaut 2/5 + 1/5 ?",["3/10","3/5","2/5","1/5"],1,"Même dénominateur : on additionne les numérateurs.");
+Q("5e","Mathématiques",0,"Quelle est l’aire d’un triangle de base 10 cm et de hauteur 6 cm ?",["60 cm²","30 cm²","16 cm²","32 cm²"],1,"Aire = base × hauteur ÷ 2 = 30 cm².");
+Q("5e","Mathématiques",0,"Quel est l’opposé de −9 ?",["−9","9","1/9","0"],1,"L’opposé de −9 est 9.");
+Q("5e","Mathématiques",0,"Quelle est l’aire d’un parallélogramme de base 7 cm et de hauteur 4 cm ?",["11 cm²","22 cm²","28 cm²","14 cm²"],2,"Aire = base × hauteur = 28 cm².");
+Q("5e","Mathématiques",0,"Combien vaut 3 + 4 × 2 ?",["14","11","10","24"],1,"La multiplication est prioritaire : 3 + 8 = 11.");
+Q("5e","Français",0,"Quelle est la nature de « belle » dans « une belle maison » ?",["nom","verbe","adjectif","adverbe"],2,"Elle qualifie le nom maison : adjectif qualificatif.");
+Q("5e","Français",0,"Quel est le participe passé de « finir » ?",["finit","fini","finis","finu"],1,"J’ai fini.");
+Q("5e","Français",0,"Quelle phrase est au futur simple ?",["Hier, nous sommes allés au marché.","Demain, nous irons au marché.","Nous allions au marché.","Nous allons au marché."],1,"Irons : futur simple du verbe aller.");
+Q("5e","Français",0,"Accordez : « Les fleurs sont (cueillir) ».",["cueilli","cueillis","cueillies","cueillit"],2,"Avec être, le participe s’accorde avec le sujet féminin pluriel.");
+Q("5e","Français",0,"Quel est le COD dans « Awa mange une mangue » ?",["Awa","mange","une mangue","il n’y en a pas"],2,"On demande : Awa mange quoi ? Une mangue.");
+Q("5e","Français",0,"Quel est le pluriel de « œil » ?",["œils","yeux","œux","yeuxs"],1,"Pluriel irrégulier : des yeux.");
+Q("5e","Français",0,"Quelle est la nature du mot « et » ?",["préposition","conjonction de coordination","adverbe","pronom"],1,"Mais, ou, et, donc, or, ni, car : conjonctions de coordination.");
+Q("5e","Histoire-Géo",0,"Quel empire d’Afrique de l’Ouest était dirigé par Mansa Moussa ?",["l’Empire du Mali","l’Empire du Ghana","l’Empire songhai","l’Empire ashanti"],0,"Mansa Moussa est célèbre pour son pèlerinage à La Mecque en 1324.");
+Q("5e","Histoire-Géo",0,"Quel navigateur atteint l’Amérique en 1492 ?",["Vasco de Gama","Christophe Colomb","Magellan","Jacques Cartier"],1,"Colomb part d’Espagne et arrive aux Caraïbes.");
+Q("5e","Histoire-Géo",0,"Quelle religion est née en Arabie au VIIᵉ siècle ?",["le bouddhisme","l’islam","l’hindouisme","le judaïsme"],1,"L’islam, avec le prophète Mahomet.");
+Q("5e","Histoire-Géo",0,"Quel est le continent le plus peuplé ?",["Afrique","Asie","Europe","Amérique"],1,"L’Asie compte plus de la moitié de l’humanité.");
+Q("5e","Histoire-Géo",0,"Quelle période suit l’Antiquité ?",["la Préhistoire","le Moyen Âge","les Temps modernes","l’ère contemporaine"],1,"L’Antiquité s’achève avec la chute de l’Empire romain d’Occident (476).");
+Q("5e","Histoire-Géo",0,"Quel climat domine dans le sud de la Côte d’Ivoire ?",["désertique","chaud et humide avec de fortes pluies","polaire","méditerranéen"],1,"Climat équatorial de transition, chaud et très arrosé.");
+F("5e","Mathématiques",1,"Triangles et angles","La somme des angles d’un triangle vaut 180°. Triangle équilatéral : 3 angles de 60°. Isocèle : deux angles égaux. Aire d’un triangle = base × hauteur ÷ 2.");
+F("5e","Histoire-Géo",0,"Les empires ouest-africains","Ghana (jusqu’au XIᵉ s.), Mali (XIIIᵉ-XVᵉ s., Soundiata Keïta, Mansa Moussa) puis Songhai (XVᵉ-XVIᵉ s., Gao, Askia Mohammed). Leur richesse reposait sur l’or, le sel et le commerce transsaharien.");
+ANNALES.push({l:"5e",t:"5e – Mathématiques (exemple)",c:"Exercice 1 : Calculer −8 + 15 − 4. Correction : −8 + 15 = 7, puis 7 − 4 = 3. Exercice 2 : Un triangle a deux angles de 50° et 60°. Calculer le troisième. Correction : 180 − (50 + 60) = 70°."});
+Q("4e","Mathématiques",0,"Combien vaut (−2)³ ?",["−6","6","−8","8"],2,"(−2) × (−2) × (−2) = −8.");
+Q("4e","Mathématiques",0,"Combien vaut 2/3 × 3/4 ?",["5/7","1/2","6/7","8/9"],1,"6/12 = 1/2.");
+Q("4e","Mathématiques",0,"Combien vaut 10² × 10³ ?",["10⁵","10⁶","10¹⁰","10"],0,"On additionne les exposants : 2 + 3 = 5.");
+Q("4e","Mathématiques",0,"Résoudre 2x + 5 = 11.",["x = 3","x = 8","x = 6","x = 2"],0,"2x = 6, donc x = 3.");
+Q("4e","Mathématiques",0,"ABC est rectangle en A avec AB = 6 et AC = 8. Que vaut BC ?",["10","14","12","9"],0,"BC² = 36 + 64 = 100, donc BC = 10.");
+Q("4e","Mathématiques",0,"Quel est le volume d’un pavé droit de 5 cm, 4 cm et 3 cm ?",["12 cm³","47 cm³","60 cm³","120 cm³"],2,"5 × 4 × 3 = 60 cm³.");
+Q("4e","Mathématiques",0,"Quelle est l’écriture scientifique de 3 000 ?",["3 × 10²","3 × 10³","30 × 10²","0,3 × 10⁴"],1,"3 000 = 3 × 1 000 = 3 × 10³.");
+Q("4e","Français",0,"À quel temps est « il avait mangé » ?",["passé composé","imparfait","plus-que-parfait","passé simple"],2,"Auxiliaire à l’imparfait + participe passé.");
+Q("4e","Français",0,"Quelle est la nature de « qui » dans « l’homme qui chante » ?",["pronom interrogatif","pronom relatif","conjonction","adjectif"],1,"Il reprend « l’homme » et introduit une subordonnée : pronom relatif.");
+Q("4e","Français",0,"« Le voleur est arrêté par la police » est à la voix…",["active","passive","pronominale","impersonnelle"],1,"Le sujet subit l’action : voix passive.");
+Q("4e","Français",0,"Qu’est-ce qu’une métaphore ?",["une comparaison avec « comme »","une comparaison sans outil de comparaison","une exagération","une répétition"],1,"Exemple : « Cet homme est un lion. »");
+Q("4e","Français",0,"Dans « Il a dit qu’il viendrait », « viendrait » est au…",["futur simple","conditionnel présent","imparfait","subjonctif"],1,"La terminaison -rait marque le conditionnel présent.");
+Q("4e","Physique-Chimie",0,"Quel est le symbole chimique du fer ?",["F","Fe","Fr","Fi"],1,"Fe vient du latin ferrum.");
+Q("4e","Physique-Chimie",0,"Quelle est l’unité de la tension électrique ?",["ampère","volt","ohm","watt"],1,"Le volt (V).");
+Q("4e","Physique-Chimie",0,"Dans un circuit en série, l’intensité du courant est…",["la même partout","nulle","différente dans chaque dipôle","égale à la tension"],0,"Il n’y a qu’une seule branche : le courant est identique.");
+Q("4e","Physique-Chimie",0,"Quel gaz est indispensable à une combustion ?",["le dioxygène","l’azote","le dioxyde de carbone","l’hélium"],0,"Sans dioxygène, la flamme s’éteint.");
+Q("4e","Physique-Chimie",0,"Comment s’appelle le passage de l’état liquide à l’état gazeux ?",["fusion","solidification","vaporisation","condensation"],2,"Liquide → gaz : vaporisation.");
+Q("4e","Physique-Chimie",0,"À quelle température l’eau bout-elle sous pression normale ?",["0 °C","50 °C","100 °C","212 °C"],2,"100 °C au niveau de la mer.");
+Q("4e","Histoire-Géo",0,"Quel roi de France est surnommé le Roi-Soleil ?",["Louis XIV","Louis XVI","François Ier","Henri IV"],0,"Louis XIV, qui a régné de 1643 à 1715.");
+Q("4e","Histoire-Géo",0,"En quelle année Napoléon Bonaparte devient-il empereur ?",["1789","1799","1804","1815"],2,"Sacré empereur en 1804.");
+Q("4e","Histoire-Géo",0,"Quelle est la capitale du Ghana ?",["Kumasi","Accra","Lomé","Dakar"],1,"Accra.");
+Q("4e","Histoire-Géo",0,"La traite négrière transatlantique déportait des Africains surtout vers…",["l’Asie","l’Europe","les Amériques","l’Océanie"],2,"Vers les plantations des Amériques et des Caraïbes, du XVIᵉ au XIXᵉ siècle.");
+Q("4e","Histoire-Géo",0,"Qui a perfectionné la machine à vapeur, moteur de la révolution industrielle ?",["James Watt","Thomas Edison","Louis Pasteur","Isaac Newton"],0,"James Watt, au XVIIIᵉ siècle.");
+F("4e","Physique-Chimie",1,"Le circuit électrique","Un circuit comprend un générateur, des fils et des récepteurs. En série : un seul chemin, intensité identique. En dérivation : plusieurs branches, l’intensité se partage. Loi d’Ohm : U = R × I.");
+F("4e","Mathématiques",0,"Puissances et écriture scientifique","aⁿ = a × a × … (n fois). aᵐ × aⁿ = aᵐ⁺ⁿ ; aᵐ ÷ aⁿ = aᵐ⁻ⁿ ; (aᵐ)ⁿ = aᵐˣⁿ. Écriture scientifique : un nombre entre 1 et 10 multiplié par une puissance de 10.");
+F("4e","Français",0,"Les modes et les temps","Indicatif : fait réel. Subjonctif : souhait, doute, nécessité. Impératif : ordre. Conditionnel : hypothèse. Infinitif et participe : modes non personnels.");
+ANNALES.push({l:"4e",t:"4e – Mathématiques (exemple)",c:"Exercice 1 : Développer et réduire (x + 3)² − x². Correction : x² + 6x + 9 − x² = 6x + 9. Exercice 2 : ABC est rectangle en B avec AB = 5 et BC = 12. Calculer AC. Correction : AC² = 25 + 144 = 169, donc AC = 13."});
+Q("BEPC","Mathématiques",0,"Résoudre l’inéquation 2x − 3 > 5.",["x > 1","x > 4","x < 4","x > 8"],1,"2x > 8, donc x > 4.");
+Q("BEPC","Mathématiques",0,"Combien vaut √49 + √25 ?",["12","74","√74","10"],0,"7 + 5 = 12.");
+Q("BEPC","Mathématiques",0,"Factoriser x² − 9.",["(x − 3)²","(x − 3)(x + 3)","(x + 9)(x − 1)","x(x − 9)"],1,"a² − b² = (a − b)(a + b) avec a = x et b = 3.");
+Q("BEPC","Mathématiques",0,"Quel est le coefficient directeur de la droite passant par A(0 ; 1) et B(2 ; 5) ?",["1","2","4","1/2"],1,"(5 − 1) / (2 − 0) = 2.");
+Q("BEPC","Mathématiques",0,"Dans ABC, M est sur [AB], N sur [AC] et (MN) // (BC). Que vaut AM/AB ?",["AN/AC","BC/MN","AB/AM","MN/AC"],0,"Théorème de Thalès : AM/AB = AN/AC = MN/BC.");
+Q("BEPC","Mathématiques",0,"Quelle est la médiane de la série 2 ; 5 ; 7 ; 9 ; 12 ?",["5","7","9","7,5"],1,"La valeur centrale est 7.");
+Q("BEPC","Mathématiques",0,"Un article coûte 20 000 F. Avec 25 % de réduction, son prix devient…",["5 000 F","15 000 F","17 500 F","19 750 F"],1,"20 000 × 0,75 = 15 000 F.");
+Q("BEPC","Français",0,"Dans « L’élève qui est arrivé hier est absent », « qui est arrivé hier » est une proposition…",["principale","subordonnée relative","indépendante","subordonnée conjonctive"],1,"Elle est introduite par le pronom relatif « qui ».");
+Q("BEPC","Français",0,"Quelle figure de style : « Il est fort comme un lion » ?",["métaphore","comparaison","antithèse","litote"],1,"L’outil de comparaison « comme » est présent.");
+Q("BEPC","Français",0,"Dans « Le livre est sur la table », « sur la table » est un complément…",["de temps","de lieu","de manière","du nom"],1,"Il répond à la question : où ?");
+Q("BEPC","Français",0,"Que signifie « éphémère » ?",["qui dure très peu de temps","très ancien","très solide","très grand"],0,"Ce qui ne dure qu’un instant ou un jour.");
+Q("BEPC","Français",0,"Quelle est la nature de « donc » dans « Je pense donc je suis » ?",["adverbe","conjonction de coordination","préposition","pronom"],1,"Mais, ou, et, donc, or, ni, car.");
+Q("BEPC","Histoire-Géo",0,"En quelle année débute la Seconde Guerre mondiale ?",["1914","1939","1945","1929"],1,"1939, avec l’invasion de la Pologne.");
+Q("BEPC","Histoire-Géo",0,"Quelle organisation internationale est créée en 1945 ?",["la SDN","l’ONU","l’OUA","l’OTAN"],1,"L’Organisation des Nations unies.");
+Q("BEPC","Histoire-Géo",0,"Quel événement marque l’année 1989 à Berlin ?",["la construction du mur","la chute du mur","la fin de la Première Guerre","le blocus"],1,"Le 9 novembre 1989.");
+Q("BEPC","Histoire-Géo",0,"Quelle est la monnaie utilisée en Côte d’Ivoire ?",["le naira","le franc CFA (XOF)","le cedi","le dirham"],1,"Le franc CFA de l’UEMOA.");
+Q("BEPC","Anglais",0,"Choose the correct word: I ___ a student.",["is","are","am","be"],2,"I am.");
+Q("BEPC","Anglais",0,"Yesterday I ___ to the market.",["go","goes","went","gone"],2,"Went is the past of go.");
+Q("BEPC","Anglais",0,"What is the plural of « child » ?",["childs","children","childes","childen"],1,"Child → children (irregular).");
+Q("BEPC","Physique-Chimie",0,"Quelle est l’unité de l’intensité du courant ?",["volt","ampère","ohm","watt"],1,"L’ampère (A).");
+Q("BEPC","Physique-Chimie",0,"Quelle est la formule du dioxyde de carbone ?",["CO","CO₂","C₂O","O₂"],1,"Un atome de carbone et deux d’oxygène.");
+Q("BEPC","Physique-Chimie",0,"Quelle formule permet de calculer la vitesse ?",["v = d × t","v = d / t","v = t / d","v = d + t"],1,"Vitesse = distance ÷ durée.");
+Q("BEPC","Physique-Chimie",0,"Quelle force attire les objets vers le centre de la Terre ?",["la poussée","le poids","le frottement","la tension"],1,"Le poids, P = m × g.");
+Q("BEPC","SVT",0,"Quel organe pompe le sang dans tout le corps ?",["le foie","le cœur","le poumon","le rein"],1,"Le cœur.");
+Q("BEPC","SVT",0,"Quel moustique transmet le paludisme ?",["l’aèdes","l’anophèle femelle","le culex","la mouche tsé-tsé"],1,"L’anophèle femelle, qui pique surtout la nuit.");
+Q("BEPC","SVT",0,"Quels aliments apportent surtout des protéines ?",["le riz et le pain","la viande, le poisson et les œufs","l’huile","le sucre"],1,"Les protéines servent à construire le corps.");
+F("BEPC","Mathématiques",0,"Le théorème de Thalès","Si (MN) est parallèle à (BC), avec M sur (AB) et N sur (AC), alors AM/AB = AN/AC = MN/BC. La réciproque permet de prouver que deux droites sont parallèles.");
+F("BEPC","Français",1,"Les figures de style","Comparaison : avec un outil (comme). Métaphore : sans outil. Antithèse : opposition de deux idées. Hyperbole : exagération. Personnification : donner des traits humains à une chose.");
+F("BEPC","SVT",1,"Le paludisme","Maladie parasitaire transmise par la piqûre de l’anophèle femelle. Symptômes : fièvre, frissons, maux de tête. Prévention : moustiquaire imprégnée, assainissement. En cas de fièvre, consulter rapidement un centre de santé.");
+ANNALES.push({l:"BEPC",t:"BEPC – Français (exemple)",c:"Grammaire : Identifier la nature et la fonction du mot souligné dans « Le garçon range soigneusement ses livres » (soigneusement). Correction : adverbe de manière, complément circonstanciel de manière du verbe range. Conjugaison : mettre « nous (finir) » au futur simple. Correction : nous finirons."});
+Q("2nde","Mathématiques",0,"Quel est l’ensemble de définition de f(x) = 1/x ?",["tous les réels","les réels sauf 0","les réels positifs","les entiers"],1,"On ne peut pas diviser par 0.");
+Q("2nde","Mathématiques",0,"Développer (x − 3)(x + 3).",["x² + 9","x² − 9","x² − 6x + 9","x² + 6x − 9"],1,"(a − b)(a + b) = a² − b².");
+Q("2nde","Mathématiques",0,"Résoudre 3x + 2 = 14.",["x = 4","x = 5","x = 12","x = 3"],0,"3x = 12, donc x = 4.");
+Q("2nde","Mathématiques",0,"Quelle est la valeur absolue de −7 ?",["−7","7","0","1/7"],1,"|−7| = 7.");
+Q("2nde","Mathématiques",0,"Quel est le milieu de A(2 ; 4) et B(6 ; 8) ?",["(4 ; 6)","(8 ; 12)","(2 ; 2)","(3 ; 5)"],0,"((2 + 6)/2 ; (4 + 8)/2) = (4 ; 6).");
+Q("2nde","Mathématiques",0,"Quelle est la distance entre A(0 ; 0) et B(3 ; 4) ?",["5","7","12","√7"],0,"√(3² + 4²) = 5.");
+Q("2nde","Mathématiques",0,"Avec un dé équilibré, quelle est la probabilité d’obtenir un nombre pair ?",["1/6","1/3","1/2","2/3"],2,"3 issues favorables (2, 4, 6) sur 6.");
+Q("2nde","Mathématiques",0,"Simplifier 2x + 3x − x.",["4x","5x","6x","x"],0,"(2 + 3 − 1)x = 4x.");
+Q("2nde","Français",0,"Qui a écrit « Le Père Goriot » ?",["Balzac","Zola","Flaubert","Stendhal"],0,"Honoré de Balzac, 1835.");
+Q("2nde","Français",0,"Quel mouvement littéraire est associé à Hernani de Victor Hugo ?",["le classicisme","le romantisme","le réalisme","le surréalisme"],1,"La bataille d’Hernani (1830) marque le triomphe du romantisme.");
+Q("2nde","Français",0,"Qui est l’auteur de Cyrano de Bergerac ?",["Molière","Edmond Rostand","Corneille","Racine"],1,"Edmond Rostand, 1897.");
+Q("2nde","Français",0,"Quelle figure de style : « Les vagues hurlaient » ?",["personnification","antithèse","litote","euphémisme"],0,"On donne un comportement humain aux vagues.");
+Q("2nde","Français",0,"Qu’est-ce qu’une anaphore ?",["une comparaison","la répétition d’un mot en début de phrases ou de vers","une exagération","une question"],1,"Exemple : « Paris outragé ! Paris brisé ! Paris martyrisé ! »");
+Q("2nde","Physique-Chimie",0,"Quelle est la charge d’un électron ?",["positive","négative","nulle","variable"],1,"L’électron porte une charge élémentaire négative.");
+Q("2nde","Physique-Chimie",0,"Quelle est l’unité de la quantité de matière ?",["le gramme","la mole","le litre","le newton"],1,"La mole (mol).");
+Q("2nde","Physique-Chimie",0,"Quelle est la formule du poids d’un objet ?",["P = m × g","P = m / g","P = g / m","P = m + g"],0,"Poids = masse × pesanteur.");
+Q("2nde","Physique-Chimie",0,"Dans le tableau périodique, les éléments d’une même colonne ont…",["des propriétés chimiques semblables","le même nombre de protons","la même masse","la même couleur"],0,"Ils ont le même nombre d’électrons de valence.");
+Q("2nde","Physique-Chimie",0,"Quelle est la formule de la masse volumique ?",["ρ = m / V","ρ = m × V","ρ = V / m","ρ = m + V"],0,"Masse volumique = masse ÷ volume.");
+Q("2nde","SVT",0,"Où se trouve l’ADN dans une cellule humaine ?",["dans le noyau","dans la membrane","dans la vacuole","dans le sang"],0,"Le noyau contient les chromosomes.");
+Q("2nde","SVT",0,"Quel type de cellule n’a pas de noyau ?",["la cellule animale","la cellule végétale","la cellule bactérienne","la cellule nerveuse"],2,"Les bactéries sont des procaryotes.");
+Q("2nde","SVT",0,"Quel est le rôle des hématies ?",["défendre l’organisme","transporter l’oxygène","coaguler le sang","produire des hormones"],1,"L’hémoglobine fixe le dioxygène.");
+Q("2nde","Histoire-Géo",0,"Quel siècle est appelé le siècle des Lumières ?",["XVIᵉ","XVIIᵉ","XVIIIᵉ","XIXᵉ"],2,"Le XVIIIᵉ siècle : Voltaire, Rousseau, Montesquieu.");
+Q("2nde","Histoire-Géo",0,"Qui a écrit De l’esprit des lois ?",["Rousseau","Montesquieu","Voltaire","Diderot"],1,"Montesquieu, 1748 : il théorise la séparation des pouvoirs.");
+Q("2nde","Histoire-Géo",0,"Quelle ville abrite le siège de l’Union africaine ?",["Accra","Abuja","Addis-Abeba","Nairobi"],2,"Addis-Abeba, en Éthiopie.");
+F("2nde","Physique-Chimie",1,"L’atome et le tableau périodique","Un atome contient un noyau (protons + neutrons) et des électrons. Numéro atomique Z = nombre de protons = nombre d’électrons. Les éléments d’une même colonne ont des propriétés semblables.");
+F("2nde","Mathématiques",0,"Équations et inéquations","On résout en isolant x. Quand on multiplie ou divise une inégalité par un nombre négatif, le sens change. Produit nul : A × B = 0 si A = 0 ou B = 0.");
+F("2nde","Français",0,"Les mouvements littéraires","Classicisme (XVIIᵉ) : règles et raison. Lumières (XVIIIᵉ) : critique et liberté. Romantisme (XIXᵉ) : sentiments et nature. Réalisme et naturalisme : peindre la société. Surréalisme (XXᵉ) : rêve et inconscient.");
+ANNALES.push({l:"2nde",t:"2nde – Mathématiques (exemple)",c:"Exercice 1 : Résoudre 5x − 7 = 3x + 1. Correction : 2x = 8, donc x = 4. Exercice 2 : A(1 ; 2) et B(5 ; 4). Calculer le milieu de [AB]. Correction : (3 ; 3). Calculer AB. Correction : √(16 + 4) = √20 = 2√5."});
+Q("BAC A","Philosophie",0,"Selon Aristote, l’homme est par nature un…",["animal politique","être rationnel isolé","animal sauvage","esprit pur"],0,"L’homme vit naturellement en cité (Politique).");
+Q("BAC A","Philosophie",0,"Que dit le déterminisme ?",["tout est dû au hasard","tout phénomène a des causes qui le produisent nécessairement","l’homme est toujours libre","rien n’est connaissable"],1,"Mêmes causes, mêmes effets : c’est le principe de causalité.");
+Q("BAC A","Philosophie",0,"Qui a écrit « Ainsi parlait Zarathoustra » ?",["Hegel","Nietzsche","Marx","Pascal"],1,"Nietzsche, 1883-1885.");
+Q("BAC A","Philosophie",0,"L’allégorie de la caverne de Platon illustre…",["le passage de l’ignorance à la connaissance","la peur de la mort","la naissance de la cité","l’origine du langage"],0,"Le prisonnier libéré sort de l’illusion pour accéder à la vérité.");
+Q("BAC A","Philosophie",0,"Que désigne la conscience ?",["l’inconscient","la capacité de se connaître et de connaître le monde","la mémoire seule","l’instinct"],1,"Être conscient, c’est savoir que l’on pense, que l’on agit, que l’on existe.");
+Q("BAC A","Lettres",0,"Qui a écrit « Les Fleurs du mal » ?",["Rimbaud","Verlaine","Baudelaire","Hugo"],2,"Charles Baudelaire, 1857.");
+Q("BAC A","Lettres",0,"Qui a écrit « Le Devoir de violence » ?",["Yambo Ouologuem","Mongo Beti","Chinua Achebe","Sembène Ousmane"],0,"Yambo Ouologuem, prix Renaudot 1968.");
+Q("BAC A","Lettres",0,"À quel genre appartient « Phèdre » de Racine ?",["comédie","tragédie","roman","fable"],1,"Tragédie classique en cinq actes, 1677.");
+Q("BAC A","Histoire-Géo",0,"En quelle année éclate la révolution d’Octobre en Russie ?",["1905","1914","1917","1929"],2,"1917, menée par les bolcheviks.");
+Q("BAC A","Histoire-Géo",0,"Quelle organisation ouest-africaine a été créée en 1975 ?",["l’UEMOA","la CEDEAO","l’OUA","la CEMAC"],1,"La Communauté économique des États de l’Afrique de l’Ouest.");
+F("BAC A","Philosophie",0,"Méthode de la dissertation","Introduction : accroche, définition des termes, problématique, annonce du plan. Développement : thèse, antithèse, synthèse, chaque partie avec arguments et exemples. Conclusion : bilan et ouverture.");
+Q("BAC B","SES",0,"Quelle institution émet la monnaie dans l’UEMOA ?",["la BAD","la BCEAO","le FMI","la Banque mondiale"],1,"La Banque centrale des États de l’Afrique de l’Ouest.");
+Q("BAC B","SES",0,"Le taux de croissance mesure…",["l’évolution du PIB d’une période à l’autre","le chômage","la dette","l’inflation"],0,"(PIB final − PIB initial) / PIB initial.");
+Q("BAC B","SES",0,"Un marché de concurrence parfaite se caractérise par…",["un seul vendeur","de nombreux offreurs et demandeurs et des produits identiques","des prix fixés par l’État","une seule entreprise"],1,"Aucun acteur ne peut influencer le prix à lui seul.");
+Q("BAC B","SES",0,"L’épargne est la part du revenu…",["dépensée","non consommée","empruntée","imposée"],1,"Épargne = revenu − consommation.");
+Q("BAC B","SES",0,"La balance commerciale compare…",["les salaires et les profits","les exportations et les importations","les recettes et les dépenses de l’État","l’offre et la demande"],1,"Exportations moins importations de biens.");
+Q("BAC B","SES",0,"Qu’est-ce que la division du travail ?",["la spécialisation des tâches","la fin de l’emploi","la grève","le partage des profits"],0,"Chaque travailleur se spécialise dans une tâche, ce qui accroît la productivité.");
+Q("BAC B","Mathématiques",0,"Quel intérêt simple rapporte 50 000 F placés à 4 % pendant 2 ans ?",["2 000 F","4 000 F","8 000 F","54 000 F"],1,"50 000 × 0,04 × 2 = 4 000 F.");
+Q("BAC B","Mathématiques",0,"Quelle est la moyenne de 10, 12, 14 et 16 ?",["12","13","14","15"],1,"52 / 4 = 13.");
+Q("BAC B","Histoire-Géo",0,"Quel événement met fin à la guerre froide en 1991 ?",["la chute du mur de Berlin","la dissolution de l’URSS","la crise de Cuba","la guerre de Corée"],1,"L’URSS disparaît en décembre 1991.");
+Q("BAC B","Histoire-Géo",0,"Que signifie le sigle OMC ?",["Organisation mondiale du commerce","Office mondial de la culture","Organisation militaire commune","Office monétaire central"],0,"Elle régule les échanges commerciaux entre États.");
+F("BAC B","SES",0,"Les agents économiques","Ménages : consomment et épargnent. Entreprises : produisent. État : régule et redistribue. Banques : financent. Reste du monde : exporte et importe.");
+ANNALES.push({l:"BAC B",t:"BAC B – SES (exemple)",c:"Exercice : Le PIB d’un pays passe de 800 à 840 milliards de F. Calculer le taux de croissance. Correction : (840 − 800) / 800 = 0,05, soit 5 %. Question de cours : définir l’inflation. Réponse : hausse générale et durable des prix."});
+Q("BAC C","Mathématiques",0,"Quelle est une primitive de f(x) = 3x² ?",["6x","x³","3x³","x²"],1,"La dérivée de x³ est 3x².");
+Q("BAC C","Mathématiques",0,"Quelle est la limite de sin x / x quand x tend vers 0 ?",["0","1","+∞","n’existe pas"],1,"Limite usuelle à connaître.");
+Q("BAC C","Mathématiques",0,"Combien vaut 5! / 3! ?",["2","10","20","60"],2,"5 × 4 = 20.");
+Q("BAC C","Mathématiques",0,"Quelle est la dérivée de e^(2x) ?",["e^(2x)","2e^(2x)","2x e^(2x)","e^x"],1,"(e^u)’ = u’ e^u.");
+Q("BAC C","Mathématiques",0,"Quelle est la raison de la suite arithmétique 3 ; 7 ; 11 ; … ?",["3","4","7","2"],1,"On ajoute 4 à chaque terme.");
+Q("BAC C","Mathématiques",0,"Quelles sont les solutions de x² − 5x + 6 = 0 ?",["1 et 6","2 et 3","−2 et −3","5 et 6"],1,"(x − 2)(x − 3) = 0.");
+Q("BAC C","Physique-Chimie",0,"Quelle est la deuxième loi de Newton ?",["ΣF = m·a","F = m / a","ΣF = 0 toujours","F = m·v"],0,"La somme des forces égale la masse fois l’accélération.");
+Q("BAC C","Physique-Chimie",0,"Quelle grandeur s’exprime en joules ?",["la force","l’énergie","la puissance","la tension"],1,"Le joule (J) mesure l’énergie ou le travail.");
+Q("BAC C","Physique-Chimie",0,"Quelle relation lie la fréquence f et la période T ?",["f = T","f = 1/T","f = T²","f = 2T"],1,"f s’exprime en hertz, T en secondes.");
+Q("BAC C","Physique-Chimie",0,"Quel est le pH d’une solution d’acide chlorhydrique à 0,01 mol/L ?",["1","2","7","12"],1,"Acide fort : pH = −log(0,01) = 2.");
+F("BAC C","Mathématiques",0,"Suites arithmétiques et géométriques","Arithmétique : uₙ = u₀ + n·r ; somme = nombre de termes × (premier + dernier) / 2. Géométrique : uₙ = u₀ · qⁿ ; somme = u₀ (1 − qⁿ⁺¹) / (1 − q) pour q ≠ 1.");
+Q("BAC D","SVT",0,"Quel organe produit l’insuline ?",["le foie","le pancréas","le rein","l’estomac"],1,"Les cellules β des îlots de Langerhans.");
+Q("BAC D","SVT",0,"Quel est le rôle du placenta ?",["produire des gamètes","assurer les échanges entre la mère et le fœtus","protéger du soleil","digérer les aliments"],1,"Il apporte nutriments et oxygène et évacue les déchets.");
+Q("BAC D","SVT",0,"Quelle enzyme digère l’amidon dès la bouche ?",["la pepsine","l’amylase salivaire","la lipase","la trypsine"],1,"L’amylase transforme l’amidon en sucres simples.");
+Q("BAC D","SVT",0,"Qu’est-ce qu’un gène ?",["un fragment d’ADN codant un caractère","une protéine","un organe","un chromosome entier"],0,"Un gène est une portion d’ADN portant une information.");
+Q("BAC D","SVT",0,"Quel groupe sanguin est donneur universel pour les globules rouges ?",["AB+","O−","A+","B−"],1,"O négatif n’a ni antigènes A ou B ni Rhésus.");
+Q("BAC D","SVT",0,"Quel parasite provoque le paludisme ?",["Plasmodium","Trypanosoma","Salmonella","Escherichia coli"],0,"Plasmodium, transmis par l’anophèle femelle.");
+Q("BAC D","Mathématiques",0,"Quelle est la probabilité de tirer un as dans un jeu de 52 cartes ?",["1/4","1/13","1/52","4/13"],1,"4 as sur 52 cartes.");
+Q("BAC D","Mathématiques",0,"Quelle est la dérivée de x·eˣ ?",["eˣ","(1 + x)eˣ","x eˣ","x²eˣ"],1,"(uv)’ = u’v + uv’.");
+Q("BAC D","Physique-Chimie",0,"Un acide faible dans l’eau est…",["totalement dissocié","partiellement dissocié","non dissocié","toujours basique"],1,"Sa réaction avec l’eau est limitée.");
+Q("BAC D","Physique-Chimie",0,"Quelle est la définition du pH ?",["pH = log[H₃O⁺]","pH = −log[H₃O⁺]","pH = [H₃O⁺]","pH = 1/[OH⁻]"],1,"pH = −log[H₃O⁺].");
+F("BAC D","SVT",0,"La régulation de la glycémie","Après un repas, la glycémie monte : le pancréas sécrète de l’insuline, qui fait stocker le glucose dans le foie et les muscles. À jeun, le glucagon libère du glucose. Le diabète est un dérèglement de ce système.");
+Q("BAC G","Comptabilité",0,"Quel document présente les produits et les charges de l’exercice ?",["le bilan","le compte de résultat","le journal","la balance"],1,"Le compte de résultat donne le bénéfice ou la perte.");
+Q("BAC G","Comptabilité",0,"L’amortissement constate…",["une vente","la perte de valeur d’une immobilisation","un emprunt","un impôt"],1,"Il répartit le coût d’un bien sur sa durée d’utilisation.");
+Q("BAC G","Comptabilité",0,"La marge commerciale est égale à…",["ventes − coût d’achat des marchandises vendues","achats − ventes","charges − produits","actif − passif"],0,"Elle mesure le gain sur la revente de marchandises.");
+Q("BAC G","Comptabilité",0,"TVA collectée − TVA déductible = ?",["TVA à décaisser","le bénéfice","le capital","la marge"],0,"C’est la TVA à reverser à l’État.");
+Q("BAC G","Comptabilité",0,"Le journal sert à…",["calculer les impôts","enregistrer les opérations dans l’ordre chronologique","fixer les prix","payer les salaires"],1,"Chaque opération est inscrite avec ses débits et crédits.");
+Q("BAC G","Économie",0,"Un monopole est un marché avec…",["un seul vendeur","un seul acheteur","beaucoup de vendeurs","aucun prix"],0,"Un seul offreur domine le marché.");
+Q("BAC G","Économie",0,"Que signifie SMIG ?",["salaire minimum interprofessionnel garanti","service militaire garanti","somme minimale d’intérêt global","salaire moyen individuel garanti"],0,"Salaire en dessous duquel un employeur ne peut pas rémunérer.");
+Q("BAC G","Économie",0,"Quelle banque centrale émet le franc CFA en Côte d’Ivoire ?",["la BCEAO","la BEAC","la BAD","la Banque de France"],0,"La BCEAO, pour les États de l’UEMOA.");
+Q("BAC G","Mathématiques",0,"Un bien de 600 000 F est amorti linéairement sur 5 ans. Quelle est l’annuité ?",["100 000 F","120 000 F","150 000 F","300 000 F"],1,"600 000 / 5 = 120 000 F.");
+Q("BAC G","Mathématiques",0,"Un bénéfice passe de 400 000 F à 500 000 F. Quel est le taux d’évolution ?",["20 %","25 %","10 %","125 %"],1,"100 000 / 400 000 = 0,25.");
+F("BAC G","Comptabilité",0,"L’amortissement","Annuité linéaire = valeur d’origine / durée de vie. Valeur nette comptable = valeur d’origine − amortissements cumulés. Il est enregistré en charge dans le compte de résultat.");
+ANNALES.push({l:"BAC G",t:"BAC G – Comptabilité (exemple)",c:"Exercice : produits de l’exercice 5 000 000 F, charges 3 800 000 F. Calculer le résultat. Correction : 5 000 000 − 3 800 000 = 1 200 000 F, soit un bénéfice. Question : calculer l’annuité d’un matériel de 900 000 F amorti sur 6 ans. Correction : 150 000 F."});
+var S={lvl:null,tab:"quiz",uid:"local",until:0,isAdmin:false,db:null,mat:"Mathématiques",qi:0,pick:null,score:{},reqs:[],msg:"",prog:{}};
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function prem(){return S.until>Date.now()}
+function dleft(){return Math.max(0,Math.ceil((S.until-Date.now())/864e5))}
+function tr(f){try{return f()}catch(e){return null}}
+
+function go(t){S.tab=t;S.pick=null;S.msg="";draw()}
+function draw(){
+  if(!S.lvl){$("nav").innerHTML="";$("app").innerHTML='<h1>📚 Yebe Révision</h1><h2>Choisissez votre niveau</h2>'+LV.map(function(l){return '<button class="opt" data-l="'+l[0]+'"><b>'+l[0]+'</b><br><span class="mu">'+l[1]+'</span></button>'}).join("")+'<p class="mu">Un seul abonnement Premium pour tous les niveaux. Vous pouvez changer de niveau à tout moment.</p>';return bind()}
+  var tabs=[["quiz","Quiz"],["fiches","Fiches"],["annales","Annales"],["prem","Premium"]];
+  if(S.isAdmin)tabs.push(["admin","Admin"]);
+  $("nav").innerHTML=tabs.map(function(t){return '<button class="'+(S.tab==t[0]?"on":"")+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
+  Array.prototype.forEach.call($("nav").children,function(b){b.onclick=function(){go(b.dataset.t)}});
+  var head='<div class="top"><h1>📚 Yebe Révision</h1><span class="badge '+(prem()?"":"free")+'">'+(prem()?"Premium · "+dleft()+" j":"Gratuit")+'</span></div><div class="row"><span class="mu">Niveau : <b>'+esc(S.lvl)+'</b></span><button class="btn sm alt" id="chg">Changer</button></div>';
+  var v={quiz:vQuiz,fiches:vFiches,annales:vAnn,prem:vPrem,admin:vAdmin}[S.tab]();
+  $("app").innerHTML=head+v;bind();
+}
+function lockCard(){return '<div class="card"><b>🔒 Contenu Premium</b><p class="mu">Accès illimité pour '+PRIX+' F par mois.</p><button class="btn" data-go="prem">Passer Premium</button></div>'}
+function vQuiz(){
+  var ms=[];QL().forEach(function(x){if(ms.indexOf(x.m)<0)ms.push(x.m)});if(ms.indexOf(S.mat)<0)S.mat=ms[0];
+  var all=QL().filter(function(x){return x.m==S.mat});
+  var h='<select id="mat">'+ms.map(function(m){return '<option'+(m==S.mat?" selected":"")+'>'+esc(m)+'</option>'}).join("")+'</select>';
+  var avail=all.filter(function(x){return x.free||prem()});
+  if(S.qi>=avail.length){
+    var sc=S.score[S.mat]||0;
+    h+='<div class="card"><b>Terminé : '+sc+' / '+avail.length+'</b><div class="bar"><i style="width:'+(avail.length?sc/avail.length*100:0)+'%"></i></div>';
+    h+='<button class="btn alt" id="redo">Recommencer</button></div>';
+    if(avail.length<all.length)h+=lockCard();
+    return h;
+  }
+  var q=avail[S.qi];
+  h+='<div class="card"><p class="mu">Question '+(S.qi+1)+' / '+avail.length+(avail.length<all.length?' · '+(all.length-avail.length)+' 🔒 en Premium':'')+'</p><b>'+esc(q.q)+'</b>';
+  q.o.forEach(function(o,i){
+    var c="opt";if(S.pick!==null){if(i==q.a)c+=" ok";else if(i==S.pick)c+=" ko"}
+    h+='<button class="'+c+'" data-o="'+i+'">'+esc(o)+'</button>';
+  });
+  if(S.pick!==null)h+='<p><b>'+(S.pick==q.a?"✅ Bonne réponse":"❌ Pas tout à fait")+'</b><br>'+esc(q.w)+'</p><button class="btn" id="next">Suivant</button>';
+  return h+'</div>';
+}
+function vFiches(){
+  return '<h2>Fiches de révision</h2>'+FICHES.filter(function(f){return f.l==S.lvl}).map(function(f){
+    if(f.free||prem())return '<div class="card"><b>'+esc(f.t)+'</b> <span class="mu">· '+esc(f.m)+'</span><p>'+esc(f.c)+'</p></div>';
+    return '<div class="card lock">🔒 <b>'+esc(f.t)+'</b> <span class="mu">· Premium</span></div>';
+  }).join("")+(prem()?"":lockCard());
+}
+function vAnn(){
+  if(!prem())return '<h2>Annales corrigées</h2>'+lockCard();
+  return '<h2>Annales corrigées</h2>'+ANNALES.filter(function(a){return a.l==S.lvl}).map(function(a){return '<div class="card"><b>'+esc(a.t)+'</b><p>'+esc(a.c)+'</p></div>'}).join("");
+}
+function vPrem(){
+  var h='<h2>Accès Premium</h2><div class="card"><b>'+PRIX+' FCFA / mois</b><p class="mu">Quiz, fiches et annales illimités. Sans paiement du mois en cours, l’accès Premium se bloque et vous gardez la version gratuite.</p>';
+  if(prem())h+='<p class="badge">Actif : encore '+dleft()+' jours</p>';
+  h+='</div><div class="card"><b>1. Payez exactement '+PRIX+' F par Wave</b><a class="btn wv" href="'+WAVE_LINK+'" target="_blank" rel="noopener">Payer avec Wave</a>';
+  h+='<p class="mu">Orange Money, MTN MoMo et Moov Money arrivent bientôt.</p></div>';
+  h+='<div class="card"><b>2. Envoyez votre preuve de paiement</b><input id="ph" placeholder="Numéro Wave utilisé" inputmode="tel"><input id="tx" placeholder="ID de transaction (reçu Wave)">';
+  h+='<button class="btn" id="send">Envoyer pour validation</button><p class="'+(S.msg.charAt(0)=="!"?"er":"mu")+'">'+esc(S.msg.replace(/^!/,""))+'</p></div>';
+  return h;
+}
+function vAdmin(){
+  var l=S.reqs.filter(function(r){return r.status=="attente"});
+  var h='<h2>Paiements en attente ('+l.length+')</h2>';
+  if(!l.length)h+='<p class="mu">Aucune demande. Comparez toujours avec vos paiements reçus dans Wave avant de valider.</p>';
+  l.forEach(function(r){h+='<div class="card"><div class="row"><div><b>'+esc(r.phone)+'</b><br><span class="mu">ID : '+esc(r.tx)+'</span></div><div><button class="btn sm" data-v="'+esc(r.id)+'">Valider</button> <button class="btn sm alt" data-r="'+esc(r.id)+'">Rejeter</button></div></div></div>'});
+  var ok=S.reqs.filter(function(r){return r.status=="valide"});
+  return h+'<p class="mu">Abonnements validés : '+ok.length+' · Revenus : '+ok.length*PRIX+' F</p>';
+}
+function bind(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-l]"),function(b){b.onclick=function(){S.lvl=b.dataset.l;S.mat=null;S.qi=0;S.pick=null;S.score={};try{localStorage.setItem("lvl",S.lvl)}catch(e){}go("quiz")}});
+  var c=$("chg");if(c)c.onclick=function(){S.lvl=null;try{localStorage.removeItem("lvl")}catch(e){}draw()};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-go]"),function(b){b.onclick=function(){go(b.dataset.go)}});
+  var m=$("mat");if(m)m.onchange=function(){S.mat=m.value;S.qi=0;S.pick=null;S.score[S.mat]=0;draw()};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-o]"),function(b){b.onclick=function(){
+    if(S.pick!==null)return;S.pick=+b.dataset.o;
+    var av=QL().filter(function(x){return x.m==S.mat&&(x.free||prem())});
+    if(S.pick==av[S.qi].a)S.score[S.mat]=(S.score[S.mat]||0)+1;draw()}});
+  var n=$("next");if(n)n.onclick=function(){S.qi++;S.pick=null;draw()};
+  var r=$("redo");if(r)r.onclick=function(){S.qi=0;S.pick=null;S.score[S.mat]=0;draw()};
+  var s=$("send");if(s)s.onclick=sendReq;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-v]"),function(b){b.onclick=function(){decide(b.dataset.v,true)}});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(b){b.onclick=function(){decide(b.dataset.r,false)}});
+}
+async function sendReq(){
+  var ph=$("ph").value.trim(),tx=$("tx").value.trim();
+  if(ph.length<8||tx.length<4){S.msg="!Renseignez le numéro et l’ID de transaction.";return draw()}
+  if(!S.db){S.msg="!Connectez-vous à Claude pour envoyer une demande.";return draw()}
+  if(S.reqs.some(function(r){return r.tx==tx&&r.status!="rejete"})){S.msg="!Cet ID de transaction est déjà utilisé.";return draw()}
+  try{
+    await S.db.doc("requests/"+S.uid).set({phone:ph,tx:tx,status:"attente",at:Date.now()});
+    S.msg="Demande envoyée. Votre accès sera activé dès validation.";
+  }catch(e){S.msg="!Envoi impossible, réessayez."}
+  draw();
+}
+async function decide(id,yes){
+  try{
+    var cur=S.reqs.filter(function(r){return r.id==id})[0];
+    if(yes){
+      var d=await S.db.doc("subs/"+id).get();
+      var base=Math.max(Date.now(),d.exists&&d.data().until||0);
+      await S.db.doc("subs/"+id).set({until:base+JOURS*864e5});
+    }
+    await S.db.doc("requests/"+id).set(Object.assign({},cur,{id:undefined,status:yes?"valide":"rejete"}));
+  }catch(e){S.msg="!Action impossible."}
+}
+async function init(){
+  try{S.lvl=localStorage.getItem("lvl");if(S.lvl&&!LV.some(function(l){return l[0]==S.lvl}))S.lvl=null}catch(e){}
+  draw();
+  var user=await tr(function(){return claude.use("user")}),db=await tr(function(){return claude.use("db")});
+  user=user&&await user;db=db&&await db;
+  if(user){S.isAdmin=await user.isOwner();try{S.uid=await user.id()}catch(e){}}
+  if(db){
+    S.db=db;
+    db.doc("subs/"+S.uid).onSnapshot(function(s){S.until=s.exists&&s.data().until||0;draw()});
+    db.collection("requests").onSnapshot(function(s){S.reqs=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});draw()});
+  }
+}
+</script>
+<script>
+// ---- Version hébergée : connexion par numéro + paiement Wave automatique ----
+function tok(){try{return localStorage.getItem("tok")}catch(e){return null}}
+function api(p,o){o=o||{};o.headers=Object.assign({"Content-Type":"application/json"},o.headers||{});var t=tok();if(t)o.headers.Authorization="Bearer "+t;return fetch(p,o).then(function(r){return r.json().then(function(j){j._ok=r.ok;return j})}).catch(function(){return{_ok:false,error:"Réseau indisponible"}})}
+var L={step:"phone",phone:"",msg:""};
+function loginView(){
+  $("nav").innerHTML="";
+  var h='<h1>📚 Yebe Révision</h1><h2>Connexion</h2><div class="card">';
+  if(L.step=="phone")h+='<input id="lph" placeholder="Votre numéro (ex. 0700000000)" inputmode="tel" value="'+esc(L.phone)+'"><button class="btn" id="lsend">Recevoir le code par SMS</button>';
+  else h+='<p class="mu">Code envoyé au '+esc(L.phone)+'</p><input id="lco" placeholder="Code à 6 chiffres" inputmode="numeric"><button class="btn" id="lok">Valider</button><button class="btn alt" id="lback">Changer de numéro</button>';
+  $("app").innerHTML=h+'<p class="er">'+esc(L.msg)+'</p></div>';
+  var s=$("lsend");if(s)s.onclick=function(){L.phone=$("lph").value.replace(/[^0-9+]/g,"");api("/api/otp/send",{method:"POST",body:JSON.stringify({phone:L.phone})}).then(function(j){if(j._ok){L.step="code";L.msg=""}else L.msg=j.error||"Erreur";loginView()})};
+  var k=$("lok");if(k)k.onclick=function(){api("/api/otp/verify",{method:"POST",body:JSON.stringify({phone:L.phone,code:$("lco").value.trim()})}).then(function(j){if(j._ok){try{localStorage.setItem("tok",j.token)}catch(e){}init()}else{L.msg=j.error||"Code invalide";loginView()}})};
+  var b=$("lback");if(b)b.onclick=function(){L.step="phone";loginView()};
+}
+var _draw=draw;draw=function(){if(!tok())return loginView();return _draw()};
+var _bind=bind;bind=function(){_bind();var w=$("wpay");if(w)w.onclick=pay;var o=$("lout");if(o)o.onclick=function(){try{localStorage.removeItem("tok")}catch(e){}S.until=0;draw()}};
+function vPrem(){
+  var h='<h2>Accès Premium</h2><div class="card"><b>'+PRIX+' FCFA / mois</b><p class="mu">Quiz, fiches et annales illimités. Sans paiement du mois en cours, l’accès Premium se bloque et vous gardez la version gratuite.</p>';
+  if(prem())h+='<p class="badge">Actif : encore '+dleft()+' jours</p>';
+  return h+'</div><div class="card"><button class="btn wv" id="wpay">Payer '+PRIX+' F avec Wave</button><p class="mu">Après le paiement, votre accès s’active automatiquement.</p><p class="er">'+esc(S.msg.replace(/^!/,""))+'</p><button class="btn alt sm" id="lout">Se déconnecter</button></div>';
+}
+function pay(){S.msg="Ouverture de Wave…";draw();api("/api/pay",{method:"POST"}).then(function(j){if(j.url)location.href=j.url;else{S.msg="!"+(j.error||"Paiement indisponible");draw()}})}
+function refresh(){return api("/api/status").then(function(j){if(j._ok){S.until=j.until?new Date(j.until).getTime():0}else if(j.error=="auth"){try{localStorage.removeItem("tok")}catch(e){}}})}
+async function init(){
+  try{S.lvl=localStorage.getItem("lvl");if(S.lvl&&!LV.some(function(l){return l[0]==S.lvl}))S.lvl=null}catch(e){}
+  S.isAdmin=false;
+  if(tok())await refresh();
+  draw();
+  if(/paiement=ok/.test(location.search)){S.tab="prem";var n=0,t=setInterval(function(){refresh().then(draw);if(++n>6||prem())clearInterval(t)},3000)}
+}
+init();
+</script>
+</body>
+</html>
